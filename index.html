@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>독서 감상문 제출</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    
+    h1, h2, .serif-text {
+      font-family: 'Noto Serif KR', serif;
+    }
+    
+    .form-container {
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+    
+    .book-icon {
+      animation: gentle-float 4s ease-in-out infinite;
+    }
+    
+    @keyframes gentle-float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(-2deg); }
+    }
+    
+    .input-field {
+      transition: all 0.3s ease;
+    }
+    
+    .input-field:focus {
+      transform: translateY(-2px);
+    }
+    
+    .submit-button {
+      transition: all 0.3s ease;
+    }
+    
+    .submit-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(120, 53, 15, 0.3);
+    }
+    
+    .submit-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.6s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .toast {
+      animation: slideIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    .page-lines {
+      background-image: linear-gradient(transparent 95%, #d4a574 95%);
+      background-size: 100% 2rem;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full m-0 overflow-auto">
+  <div id="app-wrapper" class="min-h-full w-full bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 p-4 md:p-8"><!-- Toast Container -->
+   <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm"></div>
+   <div class="max-w-2xl mx-auto"><!-- Header Section -->
+    <div class="text-center mb-8 fade-in">
+     <div class="book-icon inline-block mb-4">
+      <svg width="90" height="90" viewbox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg"><!-- Open Book --> <path d="M20 35 C20 30, 25 25, 35 25 L60 28 L85 25 C95 25, 100 30, 100 35 L100 85 C100 88, 97 90, 93 88 L60 75 L27 88 C23 90, 20 88, 20 85 Z" fill="#92400e" stroke="#78350f" stroke-width="2" /> <!-- Left Page --> <path d="M60 28 L60 75 L27 88 C23 90, 20 88, 20 85 L20 35 C20 30, 25 25, 35 25 L60 28 Z" fill="#fef3c7" stroke="#78350f" stroke-width="1.5" /> <!-- Right Page --> <path d="M60 28 L60 75 L93 88 C97 90, 100 88, 100 85 L100 35 C100 30, 95 25, 85 25 L60 28 Z" fill="#fef3c7" stroke="#78350f" stroke-width="1.5" /> <!-- Page Lines Left --> <line x1="30" y1="40" x2="55" y2="42" stroke="#d4a574" stroke-width="1" /> <line x1="30" y1="48" x2="55" y2="50" stroke="#d4a574" stroke-width="1" /> <line x1="30" y1="56" x2="55" y2="58" stroke="#d4a574" stroke-width="1" /> <line x1="30" y1="64" x2="50" y2="66" stroke="#d4a574" stroke-width="1" /> <!-- Page Lines Right --> <line x1="65" y1="42" x2="90" y2="40" stroke="#d4a574" stroke-width="1" /> <line x1="65" y1="50" x2="90" y2="48" stroke="#d4a574" stroke-width="1" /> <line x1="65" y1="58" x2="90" y2="56" stroke="#d4a574" stroke-width="1" /> <line x1="70" y1="66" x2="90" y2="64" stroke="#d4a574" stroke-width="1" /> <!-- Bookmark --> <path d="M55 20 L55 40 L60 35 L65 40 L65 20 Z" fill="#dc2626" />
+      </svg>
+     </div>
+     <h1 id="page-title" class="text-3xl md:text-4xl font-bold text-amber-900 mb-2 serif-text">독서 감상문 제출</h1>
+     <p id="page-subtitle" class="text-amber-700 text-base md:text-lg">책을 읽고 느낀 소중한 생각을 들려주세요</p>
+    </div><!-- Form Card -->
+    <div class="form-container bg-yellow-50/90 rounded-2xl shadow-2xl p-6 md:p-10 border-2 border-amber-200 mb-6">
+     <form id="review-form" class="space-y-6"><!-- Student Info Section -->
+      <div class="border-b border-amber-200 pb-6">
+       <h2 class="text-xl font-semibold text-amber-900 mb-4 flex items-center gap-2 serif-text">
+        <svg class="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg> 학생 정보</h2>
+       <div class="grid md:grid-cols-2 gap-4">
+        <div><label for="student-id" class="block text-sm font-medium text-amber-800 mb-2">학번</label> <input type="text" id="student-id" placeholder="예: 20101" class="input-field w-full px-4 py-3 rounded-lg border-2 border-amber-200 bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 outline-none text-amber-900" required>
+        </div>
+        <div><label for="student-name" class="block text-sm font-medium text-amber-800 mb-2">이름</label> <input type="text" id="student-name" placeholder="이름을 입력하세요" class="input-field w-full px-4 py-3 rounded-lg border-2 border-amber-200 bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 outline-none text-amber-900" required>
+        </div>
+       </div>
+      </div><!-- Book Info Section -->
+      <div class="border-b border-amber-200 pb-6">
+       <h2 class="text-xl font-semibold text-amber-900 mb-4 flex items-center gap-2 serif-text">
+        <svg class="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg> 읽은 책</h2>
+       <div><label for="book-title" class="block text-sm font-medium text-amber-800 mb-2">책 제목</label> <input type="text" id="book-title" placeholder="책 제목을 입력하세요" class="input-field w-full px-4 py-3 rounded-lg border-2 border-amber-200 bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 outline-none text-amber-900" required>
+       </div>
+      </div><!-- Review Section -->
+      <div>
+       <h2 class="text-xl font-semibold text-amber-900 mb-4 flex items-center gap-2 serif-text">
+        <svg class="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg> 감상평</h2>
+       <div><label for="review-text" class="block text-sm font-medium text-amber-800 mb-2">독서 감상문</label> <textarea id="review-text" rows="8" placeholder="책을 읽고 느낀 점, 인상 깊었던 장면, 배운 점 등을 자유롭게 작성해주세요..." class="input-field w-full px-4 py-3 rounded-lg border-2 border-amber-200 bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 outline-none text-amber-900 resize-none page-lines" required></textarea>
+        <p class="text-xs text-amber-600 mt-2">최소 50자 이상 작성해주세요</p>
+       </div>
+      </div><!-- Submit Button --> <button type="submit" id="submit-button" class="submit-button w-full py-4 bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-800 hover:to-orange-800 text-white font-semibold rounded-xl shadow-lg flex items-center justify-center gap-2 text-lg">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+       </svg><span id="submit-button-text">감상문 제출하기</span> </button>
+     </form>
+    </div><!-- Stats Card -->
+    <div class="form-container bg-white/80 rounded-xl shadow-lg p-5 border border-amber-200 text-center">
+     <p class="text-amber-700 text-sm mb-1">제출된 감상문</p>
+     <p id="total-submissions" class="text-3xl font-bold text-amber-900 serif-text">0편</p>
+    </div><!-- Footer -->
+    <p id="footer-message" class="text-center text-amber-600 text-sm mt-6">📚 여러분의 소중한 독서 경험을 함께 나눠주세요</p>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      page_title: '독서 감상문 제출',
+      page_subtitle: '책을 읽고 느낀 소중한 생각을 들려주세요',
+      submit_button_text: '감상문 제출하기',
+      footer_message: '여러분의 소중한 독서 경험을 함께 나눠주세요',
+      background_color: '#fffbeb',
+      surface_color: '#fefce8',
+      text_color: '#78350f',
+      primary_action_color: '#b45309',
+      secondary_action_color: '#d97706'
+    };
+    
+    let config = { ...defaultConfig };
+    let totalSubmissions = 0;
+    let isSubmitting = false;
+    
+    // Toast notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const bgColor = type === 'success' 
+        ? 'bg-gradient-to-r from-green-500 to-green-600' 
+        : type === 'error' 
+        ? 'bg-gradient-to-r from-red-500 to-red-600' 
+        : 'bg-gradient-to-r from-blue-500 to-blue-600';
+      
+      const icon = type === 'success' 
+        ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+        : type === 'error'
+        ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+        : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+      
+      toast.className = `toast ${bgColor} text-white px-5 py-4 rounded-xl shadow-2xl flex items-start gap-3`;
+      toast.innerHTML = `
+        <svg class="w-6 h-6 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">${icon}</svg>
+        <span class="text-sm leading-relaxed">${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.4s ease';
+        setTimeout(() => toast.remove(), 400);
+      }, 4000);
+    }
+    
+    // Form submission handler
+    document.getElementById('review-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      if (isSubmitting) return;
+      
+      const studentId = document.getElementById('student-id').value.trim();
+      const studentName = document.getElementById('student-name').value.trim();
+      const bookTitle = document.getElementById('book-title').value.trim();
+      const reviewText = document.getElementById('review-text').value.trim();
+      
+      // Validation
+      if (!studentId || !studentName || !bookTitle || !reviewText) {
+        showToast('모든 항목을 입력해주세요', 'error');
+        return;
+      }
+      
+      if (reviewText.length < 50) {
+        showToast('감상평을 최소 50자 이상 작성해주세요', 'error');
+        return;
+      }
+      
+      // Check limit
+      if (totalSubmissions >= 999) {
+        showToast('제출 한도에 도달했습니다', 'error');
+        return;
+      }
+      
+      // Show loading state
+      isSubmitting = true;
+      const submitButton = document.getElementById('submit-button');
+      const submitButtonText = document.getElementById('submit-button-text');
+      const originalText = submitButtonText.textContent;
+      
+      submitButton.disabled = true;
+      submitButtonText.textContent = '제출 중...';
+      submitButton.classList.add('opacity-60');
+      
+      try {
+        const result = await window.dataSdk.create({
+          student_id: studentId,
+          student_name: studentName,
+          book_title: bookTitle,
+          review: reviewText,
+          submitted_at: new Date().toISOString()
+        });
+        
+        if (result.isOk) {
+          showToast(`${studentName}님의 감상문이 성공적으로 제출되었습니다! 🎉`, 'success');
+          
+          // Reset form
+          document.getElementById('review-form').reset();
+          
+          // Scroll to top smoothly
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          showToast('제출에 실패했습니다. 다시 시도해주세요.', 'error');
+        }
+      } catch (error) {
+        showToast('오류가 발생했습니다. 잠시 후 다시 시도해주세요.', 'error');
+      } finally {
+        isSubmitting = false;
+        submitButton.disabled = false;
+        submitButtonText.textContent = originalText;
+        submitButton.classList.remove('opacity-60');
+      }
+    });
+    
+    // Update total submissions count
+    function updateStats(data) {
+      totalSubmissions = data.length;
+      document.getElementById('total-submissions').textContent = `${totalSubmissions}편`;
+    }
+    
+    // Data handler for SDK
+    const dataHandler = {
+      onDataChanged(data) {
+        updateStats(data);
+      }
+    };
+    
+    // Config change handler
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      
+      // Update text content
+      document.getElementById('page-title').textContent = config.page_title || defaultConfig.page_title;
+      document.getElementById('page-subtitle').textContent = config.page_subtitle || defaultConfig.page_subtitle;
+      document.getElementById('submit-button-text').textContent = config.submit_button_text || defaultConfig.submit_button_text;
+      document.getElementById('footer-message').textContent = `📚 ${config.footer_message || defaultConfig.footer_message}`;
+    }
+    
+    // Map to capabilities
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              config.secondary_action_color = value;
+              window.elementSdk.setConfig({ secondary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+    
+    // Map to edit panel values
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['page_title', config.page_title || defaultConfig.page_title],
+        ['page_subtitle', config.page_subtitle || defaultConfig.page_subtitle],
+        ['submit_button_text', config.submit_button_text || defaultConfig.submit_button_text],
+        ['footer_message', config.footer_message || defaultConfig.footer_message]
+      ]);
+    }
+    
+    // Initialize SDKs
+    async function init() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      }
+      
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+    
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c5db0eba048ea1d',t:'MTc2OTc0MTczMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
